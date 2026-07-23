@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>nhatcutes1tg - Quản lý & Cài đặt</title>
+  <link rel="stylesheet" href="../assets/styles/variables.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="logo">VT</span>
+        <h2>nhatcutes1tg</h2>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="tab-vocab">Danh sách từ vựng</button>
+        <button class="nav-item" data-tab="tab-import">Import / Export</button>
+        <button class="nav-item" data-tab="tab-settings">Cài đặt nhắc nhở</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span>nhatcutes1tg v1.0.0</span>
+        <small>Minna no Nihongo</small>
+      </div>
+    </aside>
+
+    <main class="content-area">
+
+      <section id="tab-vocab" class="tab-content active">
+        <header class="page-header">
+          <div>
+            <h1>Quản lý từ vựng tiếng Nhật</h1>
+            <p>Minna no Nihongo — Học theo từng bài, ôn tập Leitner Spaced Repetition.</p>
+          </div>
+          <button id="addNewWordBtn" class="btn btn-primary">Thêm từ mới</button>
+        </header>
+
+        <div class="lesson-progress-bar" id="lessonProgressBar"></div>
+
+        <div class="toolbar">
+          <div class="lesson-selector">
+            <select id="lessonSelect" class="select-input">
+              <option value="">Tất cả bài học</option>
+            </select>
+          </div>
+
+          <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Tìm kiếm Kana, Kanji, Romaji, Nghĩa...">
+          </div>
+
+          <div class="filter-group">
+            <select id="filterBox" class="select-input">
+              <option value="">Tất cả trạng thái</option>
+              <option value="new">Mới</option>
+              <option value="learning">Đang học</option>
+              <option value="mastered">Đã thuộc</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 5%;">#</th>
+                <th style="width: 18%;">Kana</th>
+                <th style="width: 12%;">Kanji</th>
+                <th style="width: 18%;">Romaji</th>
+                <th style="width: 27%;">Nghĩa</th>
+                <th style="width: 10%;">Trạng thái</th>
+                <th style="width: 10%;">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="vocabTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-import" class="tab-content">
+        <header class="page-header">
+          <div>
+            <h1>Import / Export từ vựng</h1>
+            <p>Nhập từ vựng theo bài bằng JSON hoặc file CSV/Excel.</p>
+          </div>
+        </header>
+
+        <div class="card">
+          <h3>Paste JSON trực tiếp</h3>
+          <p class="subtitle">Dán danh sách từ vựng dạng JSON vào ô bên dưới rồi bấm Import.</p>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="importLessonName">Bài học</label>
+              <input type="text" id="importLessonName" class="text-input" placeholder="VD: Bài 2" value="Bài 1">
+            </div>
+          </div>
+          <div class="form-group">
+            <textarea id="jsonPasteInput" class="text-input" rows="10" placeholder='[
+  { "Kana": "わたし", "Kanji": "私", "Romaji": "watashi", "Nghĩa": "Tôi" },
+  { "Kana": "せんせい", "Kanji": "先生", "Romaji": "sensei", "Nghĩa": "Giáo viên" },
+  { "Kana": "エンジニア", "Kanji": "", "Romaji": "enjinia", "Nghĩa": "Kỹ sư" }
+]'></textarea>
+          </div>
+          <button id="jsonImportBtn" class="btn btn-primary">Import JSON</button>
+        </div>
+
+        <div class="import-grid">
+          <div class="card">
+            <h3>Import từ File</h3>
+            <p class="subtitle">CSV, JSON, Excel (.xlsx)</p>
+            <div class="drop-zone" id="dropZone">
+              <p>Kéo thả file hoặc <label for="fileInput" class="file-label">Chọn File</label></p>
+              <input type="file" id="fileInput" accept=".csv, .json, .xlsx, .xls" style="display:none;">
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Export Backup</h3>
+            <p class="subtitle">Tải toàn bộ từ vựng về máy.</p>
+            <div class="export-actions">
+              <button id="exportCsvBtn" class="btn btn-secondary">Export CSV</button>
+              <button id="exportJsonBtn" class="btn btn-secondary">Export JSON</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-settings" class="tab-content">
+        <header class="page-header">
+          <div>
+            <h1>Cài đặt hệ thống</h1>
+            <p>Cấu hình tần suất thông báo, vị trí hiển thị và thời gian hoạt động.</p>
+          </div>
+        </header>
+
+        <form id="settingsForm" class="settings-form">
+          <div class="card">
+            <div class="form-group">
+              <label for="frequencySelect">Tần suất nhắc nhở</label>
+              <select id="frequencySelect" class="select-input">
+                <option value="0.166">Test nhanh: Mỗi 10 giây</option>
+                <option value="1">Mỗi 1 phút</option>
+                <option value="5">Mỗi 5 phút</option>
+                <option value="15">Mỗi 15 phút (Khuyên dùng)</option>
+                <option value="30">Mỗi 30 phút</option>
+                <option value="60">Mỗi 60 phút</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="activeStart">Giờ bắt đầu</label>
+                <input type="time" id="activeStart" class="text-input" value="08:00">
+              </div>
+              <div class="form-group">
+                <label for="activeEnd">Giờ kết thúc</label>
+                <input type="time" id="activeEnd" class="text-input" value="22:00">
+              </div>
+            </div>
+
+            <div class="form-group margin-top">
+              <label for="positionSelect">Vị trí Toast</label>
+              <select id="positionSelect" class="select-input">
+                <option value="top-right">Góc trên phải</option>
+                <option value="top-left">Góc trên trái</option>
+                <option value="bottom-right">Góc dưới phải</option>
+                <option value="bottom-left">Góc dưới trái</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="autoDismissRange">Tự đóng sau: <strong id="autoDismissVal">5s</strong></label>
+              <input type="range" id="autoDismissRange" min="3" max="15" value="5" step="1">
+            </div>
+
+            <button type="submit" class="btn btn-primary">Lưu cài đặt</button>
+          </div>
+        </form>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="modal" id="vocabModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">Thêm từ vựng</h3>
+        <button class="close-modal-btn" id="closeVocabModal">&times;</button>
+      </div>
+      <form id="vocabForm">
+        <input type="hidden" id="editVocabId">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="inputKana">Kana (*)</label>
+            <input type="text" id="inputKana" class="text-input" placeholder="わたし" required>
+          </div>
+          <div class="form-group">
+            <label for="inputKanji">Kanji</label>
+            <input type="text" id="inputKanji" class="text-input" placeholder="私">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="inputRomaji">Romaji</label>
+            <input type="text" id="inputRomaji" class="text-input" placeholder="watashi">
+          </div>
+          <div class="form-group">
+            <label for="inputLesson">Bài học</label>
+            <input type="text" id="inputLesson" class="text-input" placeholder="Bài 1" value="Bài 1">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="inputMeaning">Nghĩa (*)</label>
+          <input type="text" id="inputMeaning" class="text-input" placeholder="Tôi" required>
+        </div>
+        <div class="form-group">
+          <label for="inputExample">Ví dụ câu (hiện trong Toast)</label>
+          <textarea id="inputExample" class="text-input" rows="2" placeholder="わたしは学生です。"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelVocabModal">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="mappingModal">
+    <div class="modal-content modal-lg">
+      <div class="modal-header">
+        <h3>Ánh xạ cột (Column Mapping)</h3>
+        <button class="close-modal-btn" id="closeMappingModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label for="importDefaultLesson" style="font-size: 13px; font-weight: 600; color: var(--text-main);">Bài học cho file này</label>
+          <input type="text" id="importDefaultLesson" class="text-input" placeholder="VD: Bài 2" value="Bài 1">
+          <small>Tất cả từ trong file sẽ được gán vào bài này (trừ khi file có cột Bài học riêng).</small>
+        </div>
+
+        <p>Chọn cột tương ứng trong file:</p>
+        <div class="mapping-grid">
+          <div class="form-group">
+            <label>Kana (*)</label>
+            <select id="mapKana" class="select-input"></select>
+          </div>
+          <div class="form-group">
+            <label>Kanji</label>
+            <select id="mapKanji" class="select-input"></select>
+          </div>
+          <div class="form-group">
+            <label>Romaji</label>
+            <select id="mapRomaji" class="select-input"></select>
+          </div>
+          <div class="form-group">
+            <label>Nghĩa (*)</label>
+            <select id="mapMeaning" class="select-input"></select>
+          </div>
+          <div class="form-group">
+            <label>Ví dụ</label>
+            <select id="mapExample" class="select-input"></select>
+          </div>
+          <div class="form-group">
+            <label>Cột Bài học (nếu có)</label>
+            <select id="mapLesson" class="select-input"></select>
+          </div>
+        </div>
+
+        <h4 style="margin-top: 16px;">Preview:</h4>
+        <div class="table-container" style="max-height: 180px;">
+          <table class="data-table">
+            <thead><tr id="previewTableHead"></tr></thead>
+            <tbody id="previewTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelMappingBtn">Hủy</button>
+        <button type="button" class="btn btn-primary" id="confirmImportBtn">Import</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../vendor/papaparse.min.js"></script>
+  <script src="../vendor/xlsx.full.min.js"></script>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

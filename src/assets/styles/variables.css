@@ -1,0 +1,76 @@
+/* Japanese & Vietnamese Optimized Minimalist Design System */
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+JP:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+
+:root {
+  --bg-app: #09090b;
+  --bg-card: #121215;
+  --bg-card-hover: #1c1c21;
+  --bg-muted: #18181b;
+
+  --text-main: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+
+  --border: #27272a;
+  --border-hover: #3f3f46;
+
+  --accent-btn-bg: #fafafa;
+  --accent-btn-text: #09090b;
+  --accent-btn-hover: #e4e4e7;
+
+  --secondary-btn-bg: #18181b;
+  --secondary-btn-border: #27272a;
+  --secondary-btn-text: #fafafa;
+  --secondary-btn-hover: #27272a;
+
+  --success-dot: #10b981;
+  --danger-dot: #f43f5e;
+
+  --shadow-sonner: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 0 1px #27272a;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  --font-sans: 'Noto Sans JP', 'Be Vietnam Pro', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --transition: all 0.15s ease;
+}
+
+[data-theme="light"] {
+  --bg-app: #fafafa;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f4f4f5;
+  --bg-muted: #f4f4f5;
+
+  --text-main: #09090b;
+  --text-secondary: #71717a;
+  --text-muted: #a1a1aa;
+
+  --border: #e4e4e7;
+  --border-hover: #d4d4d8;
+
+  --accent-btn-bg: #09090b;
+  --accent-btn-text: #fafafa;
+  --accent-btn-hover: #18181b;
+
+  --secondary-btn-bg: #ffffff;
+  --secondary-btn-border: #e4e4e7;
+  --secondary-btn-text: #09090b;
+  --secondary-btn-hover: #f4f4f5;
+
+  --shadow-sonner: 0 4px 16px rgba(0, 0, 0, 0.08), 0 0 0 1px #e4e4e7;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}

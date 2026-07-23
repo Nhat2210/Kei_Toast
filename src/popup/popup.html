@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>nhatcutes1tg</title>
+  <link rel="stylesheet" href="../assets/styles/variables.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <!-- Header -->
+    <header class="popup-header">
+      <div class="brand">
+        <div class="logo-badge">VT</div>
+        <div>
+          <h1>nhatcutes1tg</h1>
+          <div class="status-indicator" id="statusContainer">
+            <span class="status-dot"></span>
+            <span id="statusText">Đang bật</span>
+          </div>
+        </div>
+      </div>
+      <button id="openOptionsBtn" class="icon-btn" title="Cài đặt">Cài đặt</button>
+    </header>
+
+    <!-- Stats Row -->
+    <section class="stats-row">
+      <div class="stat-item">
+        <span class="stat-num" id="totalWords">0</span>
+        <span class="stat-label">Tổng số từ</span>
+      </div>
+      <div class="stat-item success">
+        <span class="stat-num" id="masteredWords">0</span>
+        <span class="stat-label">Đã thuộc</span>
+      </div>
+      <div class="stat-item primary">
+        <span class="stat-num" id="todayReviews">0</span>
+        <span class="stat-label">Đã học hôm nay</span>
+      </div>
+    </section>
+
+    <!-- Leitner Box Chart -->
+    <section class="box-progress-card">
+      <div class="box-card-title">
+        <span>Tiến độ Leitner (Box 1 - 5)</span>
+      </div>
+      <div class="box-chart" id="boxBars">
+        <!-- Dynamic columns -->
+      </div>
+    </section>
+
+    <!-- Main Action Button -->
+    <button id="triggerNowBtn" class="btn-trigger">
+      Học ngay một từ
+    </button>
+
+    <!-- Controls & Snooze -->
+    <section class="controls-card">
+      <div class="control-row">
+        <span>Nhắc nhở thông báo</span>
+        <label class="switch">
+          <input type="checkbox" id="enableToggle" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="snooze-group">
+        <button class="btn-ghost" id="snooze1h">Tắt 1 giờ</button>
+        <button class="btn-ghost" id="snoozeToday">Tắt hôm nay</button>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
