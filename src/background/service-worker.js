@@ -23,12 +23,6 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   }
 });
 
-chrome.tabs.onActivated.addListener(async () => {
-  const settings = await Storage.getSettings();
-  if (settings.enabled && !Scheduler.isSnoozed(settings.snoozeUntil)) {
-    await triggerToastNotification();
-  }
-});
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === 'TRIGGER_NOW') {
