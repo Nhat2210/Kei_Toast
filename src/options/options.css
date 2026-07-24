@@ -213,12 +213,14 @@ body {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
+  overflow-x: auto;
   overflow-y: auto;
   max-height: calc(100vh - 280px);
 }
 
 .data-table {
   width: 100%;
+  min-width: 700px;
   border-collapse: collapse;
   text-align: left;
   table-layout: fixed;
@@ -471,4 +473,61 @@ body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+}
+
+/* Responsive cơ bản */
+@media (max-width: 768px) {
+  .app-layout {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 16px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+  }
+  .brand {
+    margin-bottom: 0;
+  }
+  .nav-menu {
+    flex-direction: row;
+    overflow-x: auto;
+    flex: 1;
+    gap: 8px;
+  }
+  .nav-item {
+    white-space: nowrap;
+  }
+  .sidebar-footer {
+    display: none;
+  }
+  .content-area {
+    padding: 20px 16px;
+  }
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .lesson-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .lesson-selector .select-input {
+    min-width: 100%;
+  }
+  .form-row, .import-grid, .mapping-grid {
+    grid-template-columns: 1fr;
+  }
+  .page-header {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .page-header button {
+    width: 100%;
+  }
 }
