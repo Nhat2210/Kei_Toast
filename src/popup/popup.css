@@ -258,3 +258,22 @@ body {
 }
 input:checked + .slider { background-color: var(--success-dot); }
 input:checked + .slider:before { transform: translateX(16px); }
+
+/* Popup Select Dropdown */
+.popup-select {
+  background: #18181b;
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  border-radius: var(--radius-sm);
+  padding: 3px 6px;
+  font-size: 11px;
+  font-family: inherit;
+  max-width: 140px;
+  outline: none;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.popup-select:hover, .popup-select:focus {
+  border-color: var(--border-hover);
+  background: #27272a;
+}

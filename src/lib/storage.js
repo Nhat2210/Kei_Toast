@@ -7,7 +7,8 @@ const DEFAULT_SETTINGS = {
   position: "top-right",
   autoDismissSeconds: 5,
   enabled: true,
-  snoozeUntil: null
+  snoozeUntil: null,
+  selectedLesson: "ALL"
 };
 
 const SAMPLE_VOCAB = [

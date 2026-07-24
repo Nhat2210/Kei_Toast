@@ -5,14 +5,50 @@ document.addEventListener('DOMContentLoaded', async () => {
   initEvents();
 });
 
+function getAllLessons(vocabList) {
+  const lessons = new Set();
+  vocabList.forEach(item => {
+    if (item.lesson) lessons.add(String(item.lesson).trim());
+  });
+  return Array.from(lessons).sort((a, b) => {
+    const numA = parseInt(a.replace(/\D/g, '')) || 0;
+    const numB = parseInt(b.replace(/\D/g, '')) || 0;
+    if (numA !== numB) return numA - numB;
+    return a.localeCompare(b);
+  });
+}
+
 async function renderDashboard() {
   const vocabList = await Storage.getVocabList();
   const stats = await Storage.getStats();
   const settings = await Storage.getSettings();
 
-  document.getElementById('totalWords').textContent = vocabList.length;
+  const selectedLesson = settings.selectedLesson || 'ALL';
 
-  const mastered = vocabList.filter(v => (v.box || 1) === 5).length;
+  // Render Lesson Selector options
+  const toastLessonSelect = document.getElementById('toastLessonSelect');
+  if (toastLessonSelect) {
+    const lessons = getAllLessons(vocabList);
+    toastLessonSelect.innerHTML = `<option value="ALL">Tất cả bài (${vocabList.length})</option>`;
+    lessons.forEach(lesson => {
+      const count = vocabList.filter(v => v.lesson === lesson).length;
+      const opt = document.createElement('option');
+      opt.value = lesson;
+      opt.textContent = `${lesson} (${count})`;
+      if (selectedLesson === lesson) opt.selected = true;
+      toastLessonSelect.appendChild(opt);
+    });
+    if (selectedLesson === 'ALL') toastLessonSelect.value = 'ALL';
+  }
+
+  let activeVocabList = vocabList;
+  if (selectedLesson !== 'ALL') {
+    activeVocabList = vocabList.filter(v => v.lesson === selectedLesson);
+  }
+
+  document.getElementById('totalWords').textContent = activeVocabList.length;
+
+  const mastered = activeVocabList.filter(v => (v.box || 1) === 5).length;
   document.getElementById('masteredWords').textContent = mastered;
 
   document.getElementById('todayReviews').textContent = stats.reviewsToday || 0;
@@ -34,12 +70,12 @@ async function renderDashboard() {
     statusContainer.className = 'status-indicator disabled';
   } else {
     toggle.checked = true;
-    statusText.textContent = 'Đang bật';
+    statusText.textContent = selectedLesson !== 'ALL' ? `Đang bật (${selectedLesson})` : 'Đang bật';
     statusContainer.className = 'status-indicator';
   }
 
   const boxCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-  vocabList.forEach(v => {
+  activeVocabList.forEach(v => {
     const box = v.box || 1;
     if (boxCounts[box] !== undefined) boxCounts[box]++;
   });
@@ -72,18 +108,31 @@ function initEvents() {
     }
   };
 
+  const toastLessonSelect = document.getElementById('toastLessonSelect');
+  if (toastLessonSelect) {
+    toastLessonSelect.onchange = async (e) => {
+      await Storage.saveSettings({ selectedLesson: e.target.value });
+      notifyServiceWorkerSettings();
+      await renderDashboard();
+    };
+  }
+
   const triggerBtn = document.getElementById('triggerNowBtn');
   triggerBtn.onclick = async () => {
     triggerBtn.disabled = true;
     triggerBtn.textContent = 'Đang phát...';
 
     if (typeof chrome !== 'undefined' && chrome.runtime) {
-      chrome.runtime.sendMessage({ type: 'TRIGGER_NOW' }, () => {
-        triggerBtn.textContent = 'Đã phát thông báo';
+      chrome.runtime.sendMessage({ type: 'TRIGGER_NOW' }, (res) => {
+        if (res && !res.success && res.reason) {
+          triggerBtn.textContent = res.reason;
+        } else {
+          triggerBtn.textContent = 'Đã phát thông báo';
+        }
         setTimeout(() => {
           triggerBtn.disabled = false;
           triggerBtn.textContent = 'Học ngay một từ';
-        }, 1200);
+        }, 1500);
       });
     } else {
       triggerBtn.disabled = false;

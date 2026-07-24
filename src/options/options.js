@@ -1,5 +1,6 @@
 import { Storage } from '../lib/storage.js';
 import { ImportParser } from '../lib/import-parser.js';
+import { LEITNER_INTERVALS_MS } from '../lib/spaced-repetition.js';
 
 let currentVocabList = [];
 let pendingParsedFile = null;
@@ -154,6 +155,7 @@ function renderVocabTable() {
     const kanjiText = item.kanji || '';
     const romajiText = item.romaji || item.ipa || '';
     const status = getStatusFromBox(item.box);
+    const currentBox = item.box || 1;
 
     tr.innerHTML = `
       <td style="color: var(--text-muted); text-align: center;">${idx + 1}</td>
@@ -161,7 +163,15 @@ function renderVocabTable() {
       <td style="font-family: 'Noto Sans JP', sans-serif; font-weight: 700; color: #ffffff;">${escapeHtml(kanjiText) || '<span style="color: var(--text-muted);">—</span>'}</td>
       <td style="font-family: monospace; color: var(--text-secondary);">${escapeHtml(romajiText)}</td>
       <td>${escapeHtml(item.meaning)}</td>
-      <td><span class="status-badge ${status.cls}">${status.label}</span></td>
+      <td>
+        <select class="status-select ${status.cls}" title="Đổi trạng thái học">
+          <option value="1" ${currentBox === 1 ? 'selected' : ''}>Mới (B1)</option>
+          <option value="2" ${currentBox === 2 ? 'selected' : ''}>Đang học (B2)</option>
+          <option value="3" ${currentBox === 3 ? 'selected' : ''}>Đang học (B3)</option>
+          <option value="4" ${currentBox === 4 ? 'selected' : ''}>Đang học (B4)</option>
+          <option value="5" ${currentBox === 5 ? 'selected' : ''}>Đã thuộc (B5)</option>
+        </select>
+      </td>
       <td>
         <div class="action-btns">
           <button class="btn-icon-action edit" data-id="${item.id}">Sửa</button>
@@ -169,6 +179,13 @@ function renderVocabTable() {
         </div>
       </td>
     `;
+
+    tr.querySelector('.status-select').onchange = async (e) => {
+      const newBox = parseInt(e.target.value, 10);
+      const nextReview = Date.now() + (LEITNER_INTERVALS_MS[newBox] || LEITNER_INTERVALS_MS[1]);
+      await Storage.updateVocab(item.id, { box: newBox, nextReview });
+      await loadVocabData();
+    };
 
     tr.querySelector('.btn-icon-action.edit').onclick = () => openEditModal(item);
     tr.querySelector('.btn-icon-action.delete').onclick = async () => {
@@ -186,6 +203,19 @@ function initVocabEvents() {
   document.getElementById('searchInput').addEventListener('input', renderVocabTable);
   document.getElementById('filterBox').addEventListener('change', renderVocabTable);
 
+  const setLessonToastBtn = document.getElementById('setLessonToastBtn');
+  if (setLessonToastBtn) {
+    setLessonToastBtn.onclick = async () => {
+      const selectedLesson = activeLesson || 'ALL';
+      await Storage.saveSettings({ selectedLesson });
+      if (typeof chrome !== 'undefined' && chrome.runtime) {
+        chrome.runtime.sendMessage({ type: 'SETTINGS_UPDATED' });
+      }
+      await loadSettingsData();
+      alert(`Đã đặt "${selectedLesson === 'ALL' ? 'Tất cả bài học' : selectedLesson}" làm bài hiển thị thông báo Toast!`);
+    };
+  }
+
   const modal = document.getElementById('vocabModal');
   document.getElementById('addNewWordBtn').onclick = () => openAddModal();
   document.getElementById('closeVocabModal').onclick = () => modal.classList.remove('open');
@@ -200,12 +230,14 @@ function initVocabEvents() {
     const meaning = document.getElementById('inputMeaning').value;
     const example = document.getElementById('inputExample').value;
     const lesson = document.getElementById('inputLesson').value || 'Bài 1';
+    const box = parseInt(document.getElementById('inputBox').value, 10) || 1;
+    const nextReview = Date.now() + (LEITNER_INTERVALS_MS[box] || LEITNER_INTERVALS_MS[1]);
     const term = kanji || kana;
 
     if (id) {
-      await Storage.updateVocab(id, { term, kana, kanji, romaji, ipa: kana, meaning, example, lesson, tags: [lesson] });
+      await Storage.updateVocab(id, { term, kana, kanji, romaji, ipa: kana, meaning, example, lesson, tags: [lesson], box, nextReview });
     } else {
-      await Storage.addVocab({ term, kana, kanji, romaji, ipa: kana, meaning, example, lesson, tags: [lesson], box: 1 });
+      await Storage.addVocab({ term, kana, kanji, romaji, ipa: kana, meaning, example, lesson, tags: [lesson], box, nextReview });
     }
 
     modal.classList.remove('open');
@@ -218,6 +250,7 @@ function openAddModal() {
   document.getElementById('editVocabId').value = '';
   document.getElementById('vocabForm').reset();
   document.getElementById('inputLesson').value = activeLesson || 'Bài 1';
+  document.getElementById('inputBox').value = '1';
   document.getElementById('vocabModal').classList.add('open');
 }
 
@@ -230,6 +263,7 @@ function openEditModal(item) {
   document.getElementById('inputMeaning').value = item.meaning || '';
   document.getElementById('inputExample').value = item.example || '';
   document.getElementById('inputLesson').value = item.lesson || 'Bài 1';
+  document.getElementById('inputBox').value = String(item.box || 1);
   document.getElementById('vocabModal').classList.add('open');
 }
 
@@ -420,6 +454,22 @@ async function loadSettingsData() {
   const autoDismiss = settings.autoDismissSeconds || 5;
   document.getElementById('autoDismissRange').value = autoDismiss;
   document.getElementById('autoDismissVal').textContent = `${autoDismiss}s`;
+
+  const settingsLessonSelect = document.getElementById('settingsLessonSelect');
+  if (settingsLessonSelect) {
+    const currentVal = settings.selectedLesson || 'ALL';
+    const lessons = getAllLessons();
+    settingsLessonSelect.innerHTML = `<option value="ALL">Tất cả bài học (${currentVocabList.length} từ)</option>`;
+    lessons.forEach(lesson => {
+      const count = currentVocabList.filter(v => v.lesson === lesson).length;
+      const opt = document.createElement('option');
+      opt.value = lesson;
+      opt.textContent = `${lesson} (${count} từ)`;
+      if (currentVal === lesson) opt.selected = true;
+      settingsLessonSelect.appendChild(opt);
+    });
+    if (currentVal === 'ALL') settingsLessonSelect.value = 'ALL';
+  }
 }
 
 function initSettingsEvents() {
@@ -434,8 +484,9 @@ function initSettingsEvents() {
     const end = document.getElementById('activeEnd').value;
     const position = document.getElementById('positionSelect').value;
     const autoDismissSeconds = parseInt(document.getElementById('autoDismissRange').value, 10);
+    const selectedLesson = document.getElementById('settingsLessonSelect').value;
 
-    await Storage.saveSettings({ frequencyMinutes, activeHours: { start, end }, position, autoDismissSeconds });
+    await Storage.saveSettings({ frequencyMinutes, activeHours: { start, end }, position, autoDismissSeconds, selectedLesson });
 
     if (typeof chrome !== 'undefined' && chrome.runtime) {
       chrome.runtime.sendMessage({ type: 'SETTINGS_UPDATED' });

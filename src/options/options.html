@@ -41,10 +41,11 @@
         <div class="lesson-progress-bar" id="lessonProgressBar"></div>
 
         <div class="toolbar">
-          <div class="lesson-selector">
+          <div class="lesson-selector" style="display: flex; gap: 8px; align-items: center;">
             <select id="lessonSelect" class="select-input">
               <option value="">Tất cả bài học</option>
             </select>
+            <button id="setLessonToastBtn" class="btn btn-secondary" title="Đặt bài đang chọn làm bài nhắc nhở thông báo Toast" style="white-space: nowrap; height: 36px; padding: 0 12px; font-size: 12px;">Đặt bài nhắc nhở</button>
           </div>
 
           <div class="search-box">
@@ -161,6 +162,13 @@
             </div>
 
             <div class="form-group margin-top">
+              <label for="settingsLessonSelect">Bài học hiển thị thông báo Toast</label>
+              <select id="settingsLessonSelect" class="select-input">
+                <option value="ALL">Tất cả bài học</option>
+              </select>
+            </div>
+
+            <div class="form-group">
               <label for="positionSelect">Vị trí Toast</label>
               <select id="positionSelect" class="select-input">
                 <option value="top-right">Góc trên phải</option>
@@ -218,6 +226,16 @@
         <div class="form-group">
           <label for="inputExample">Ví dụ câu (hiện trong Toast)</label>
           <textarea id="inputExample" class="text-input" rows="2" placeholder="わたしは学生です。"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="inputBox">Trạng thái (Hộp Leitner)</label>
+          <select id="inputBox" class="select-input">
+            <option value="1">Mới (Box 1 - Ôn lại sau 15 phút)</option>
+            <option value="2">Đang học (Box 2 - Ôn lại sau 1 ngày)</option>
+            <option value="3">Đang học (Box 3 - Ôn lại sau 3 ngày)</option>
+            <option value="4">Đang học (Box 4 - Ôn lại sau 7 ngày)</option>
+            <option value="5">Đã thuộc (Box 5 - Ôn lại sau 14 ngày)</option>
+          </select>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" id="cancelVocabModal">Hủy</button>

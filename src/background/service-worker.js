@@ -61,9 +61,9 @@ async function triggerToastNotification(forceImmediate = false) {
     return { success: false, reason: 'Kho từ vựng đang rỗng' };
   }
 
-  const targetItem = SpacedRepetition.getNextReviewItem(vocabList);
+  const targetItem = SpacedRepetition.getNextReviewItem(vocabList, settings.selectedLesson);
   if (!targetItem) {
-    return { success: false, reason: 'Không tìm thấy từ vựng' };
+    return { success: false, reason: 'Không tìm thấy từ vựng thuộc bài đã chọn' };
   }
 
   const tabs = await chrome.tabs.query({ active: true });

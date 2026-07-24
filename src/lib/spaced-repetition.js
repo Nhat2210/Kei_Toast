@@ -7,11 +7,24 @@ export const LEITNER_INTERVALS_MS = {
 };
 
 export const SpacedRepetition = {
-  getNextReviewItem(vocabList) {
+  getNextReviewItem(vocabList, selectedLesson = 'ALL') {
     if (!vocabList || vocabList.length === 0) return null;
 
+    let filteredList = vocabList;
+    if (selectedLesson && selectedLesson !== 'ALL') {
+      if (Array.isArray(selectedLesson)) {
+        if (selectedLesson.length > 0 && !selectedLesson.includes('ALL')) {
+          filteredList = vocabList.filter(item => selectedLesson.includes(item.lesson));
+        }
+      } else {
+        filteredList = vocabList.filter(item => item.lesson === selectedLesson);
+      }
+    }
+
+    if (filteredList.length === 0) return null;
+
     const now = Date.now();
-    const dueItems = vocabList.filter(item => !item.nextReview || item.nextReview <= now);
+    const dueItems = filteredList.filter(item => !item.nextReview || item.nextReview <= now);
 
     if (dueItems.length > 0) {
       dueItems.sort((a, b) => {
@@ -21,7 +34,7 @@ export const SpacedRepetition = {
       return dueItems[0];
     }
 
-    const sortedFallback = [...vocabList].sort((a, b) => {
+    const sortedFallback = [...filteredList].sort((a, b) => {
       const aTime = a.lastShown || a.nextReview || 0;
       const bTime = b.lastShown || b.nextReview || 0;
       return aTime - bTime;
